@@ -359,8 +359,8 @@ async fn connection_helper(stream: TcpStream, map:Arc<Mutex<HashMap<String, Room
                 let ssrc = rand::random::<u32>();
 
                 let media_stream_track = MediaStreamTrack::new(
-                    "".to_string(),
-                    "".to_string(),
+                    "".to_string(), // add stream id 
+                    "".to_string(), // add track id
                     "Video".to_string(),
                     RtpCodecKind::Video,
                     vec![RTCRtpEncodingParameters {
@@ -368,7 +368,8 @@ async fn connection_helper(stream: TcpStream, map:Arc<Mutex<HashMap<String, Room
                             ssrc: Some(ssrc),
                             ..Default::default()
                         },
-                        codec: RTCRtpCodec::default(),
+                        // Specifying h264 instead of default because the latter conforms to vp8
+                        codec: RTCRtpCodec {mime_type : "video/H264".to_string(), ..Default::default()}, 
                         ..Default::default()
                     }],
                 ); 
