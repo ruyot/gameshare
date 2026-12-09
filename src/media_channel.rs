@@ -1,11 +1,11 @@
 use std::{error::Error, sync::Arc};
 use webrtc::{media_stream::{Track, track_local::TrackLocal}};
-use webrtc::media_stream::track_local::static_sample::TrackLocalStaticSample;
+use webrtc::media_stream::track_local::static_rtp::TrackLocalStaticRTP;
 use bytes::BytesMut;
 use rtc::{media_stream::MediaStreamTrackState, shared::marshal::Unmarshal};
 use rtc::rtp;
 
-pub async fn media_channel_helper(track : Arc<TrackLocalStaticSample>, ssrc : u32) -> Result<(), Box<dyn Error + Send + Sync>>{
+pub async fn media_channel_helper(track : Arc<TrackLocalStaticRTP>, ssrc : u32) -> Result<(), Box<dyn Error + Send + Sync>>{
     
     let track_status = track.ready_state().await;
 

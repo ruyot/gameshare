@@ -1,5 +1,5 @@
 use std::{collections::HashMap, error::Error, sync::{Arc, Mutex}}; 
-use webrtc::{peer_connection::{PeerConnection,RTCSessionDescription}};
+use webrtc::{media_stream::track_local::static_rtp::TrackLocalStaticRTP, peer_connection::{PeerConnection,RTCSessionDescription}};
 
 use futures_util::{SinkExt, StreamExt};
 use tokio::net::{TcpListener, TcpStream};
@@ -9,7 +9,6 @@ use serde_json;
 use rtc::media_stream::MediaStreamTrack;
 use webrtc::media_stream::track_local::TrackLocal;
 use rtc::rtp_transceiver::rtp_sender::{RTCRtpCodec, RtpCodecKind};
-use webrtc::media_stream::track_local::static_sample::TrackLocalStaticSample;
 use rtc::rtp_transceiver::rtp_sender::{RTCRtpEncodingParameters, RTCRtpCodingParameters};
 
 use crate::signal::SignallingMessage;
@@ -375,7 +374,7 @@ async fn connection_helper(stream: TcpStream, map:Arc<Mutex<HashMap<String, Room
                 ); 
                 
                 // Creating a local static sample track and adding the track to the peer connection instance
-                let tlss = TrackLocalStaticSample::new(media_stream_track)?;
+                let tlss = TrackLocalStaticRTP::new(media_stream_track);
                 
                 let media_track = Arc::new(tlss);
 
