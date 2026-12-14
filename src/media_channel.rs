@@ -3,9 +3,10 @@ use webrtc::{media_stream::{Track, track_local::TrackLocal}};
 use webrtc::media_stream::track_local::static_rtp::TrackLocalStaticRTP;
 use bytes::BytesMut;
 use rtc::{media_stream::MediaStreamTrackState, shared::marshal::Unmarshal};
+use webrtc::rtp_transceiver::RtpSender;
 use rtc::rtp;
 
-pub async fn media_channel_helper(track : Arc<TrackLocalStaticRTP>, ssrc : u32) -> Result<(), Box<dyn Error + Send + Sync>>{
+pub async fn media_channel_helper(rtp_sender : Arc<dyn RtpSender>, track : Arc<TrackLocalStaticRTP>, ssrc : u32) -> Result<(), Box<dyn Error + Send + Sync>>{
     
     let track_status = track.ready_state().await;
 
@@ -28,6 +29,10 @@ pub async fn media_channel_helper(track : Arc<TrackLocalStaticRTP>, ssrc : u32) 
 
                     let mut buf = [0u8 ; 1500];
                     
+                    let params = rtp_sender.get_parameters().await?;
+                    
+                    let payload_type = params.rtp_parameters.codecs[0].payload_type;
+
                     loop {
                         let listener = socket.recv(&mut buf);
 
@@ -39,6 +44,7 @@ pub async fn media_channel_helper(track : Arc<TrackLocalStaticRTP>, ssrc : u32) 
                                 match rtp::packet::Packet::unmarshal(&mut message) { 
                                     Ok(mut message) => {
                                         message.header.ssrc = ssrc;
+                                        message.header.payload_type = payload_type;
                                         if let Err(_) = track.write_rtp(message).await {
                                             return Err("write rtp error".into())
                                         }
