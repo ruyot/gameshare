@@ -378,10 +378,10 @@ async fn connection_helper(stream: TcpStream, map:Arc<Mutex<HashMap<String, Room
                 
                 let media_track = Arc::new(tlss);
 
-                pc.add_track(Arc::clone(&media_track) as Arc<dyn TrackLocal>).await?;
+                let rtp_sender = pc.add_track(Arc::clone(&media_track) as Arc<dyn TrackLocal>).await?;
                 
                 // Creating a new task for this peers independent media channel handling
-                tokio::spawn(media_channel_helper(media_track.clone(), ssrc));
+                tokio::spawn(media_channel_helper(rtp_sender, media_track.clone(), ssrc));
 
                 let sdp = pc.create_offer(None).await?;
 
